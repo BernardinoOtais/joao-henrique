@@ -16,6 +16,10 @@ function createAuth() {
     secret: config.BETTER_AUTH_SECRET,
     database: prismaAdapter(getDb(), { provider: "postgresql" }),
     emailAndPassword: { enabled: true },
+    session: {
+      expiresIn: 7 * 24 * 60 * 60,
+      disableSessionRefresh: true,
+    },
     plugins: [nextCookies()],
   })
 }

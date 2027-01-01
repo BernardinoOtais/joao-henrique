@@ -13,6 +13,26 @@ create the local database, apply migrations, and generate any missing
 development auth settings. For production, configure a separate database,
 a stable `BETTER_AUTH_SECRET`, and the public origin in `BETTER_AUTH_URL`.
 
+## Session lifetime
+
+Sessions expire seven days after sign-in. Activity does not extend the
+deadline. The next protected request after expiry requires sign-in.
+Signing out revokes the session immediately.
+
+The following migration caps previously renewed sessions at seven days
+from creation while preserving earlier expiration dates. The local Prisma
+development hook applies it on startup. Run `npm run db:deploy -w @workspace/database`
+with the target database URL during deployment.
+
+### `packages/database/prisma/migrations/20270101000000_fixed_session_expiry/migration.sql`
+
+```sql
+-- Cap sessions renewed under the previous sliding expiration policy.
+UPDATE "session"
+SET "expiresAt" = "createdAt" + INTERVAL '7 days'
+WHERE "expiresAt" > "createdAt" + INTERVAL '7 days';
+```
+
 ## Usage
 
 In a Client Component, use the same-origin client to register, sign in,
@@ -123,6 +143,10 @@ function createAuth() {
     secret: config.BETTER_AUTH_SECRET,
     database: prismaAdapter(getDb(), { provider: "postgresql" }),
     emailAndPassword: { enabled: true },
+    session: {
+      expiresIn: 7 * 24 * 60 * 60,
+      disableSessionRefresh: true,
+    },
     plugins: [nextCookies()],
   })
 }

@@ -15,6 +15,7 @@ export const metadata = { title: "Dashboard | Summit" }
 
 export default async function Dashboard() {
   const session = await getSession(await headers())
+
   if (!session) redirect("/login")
 
   const { user } = session
