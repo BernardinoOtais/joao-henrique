@@ -3,7 +3,8 @@
   "ui": "tui",
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "^db:generate"],
+      "env": ["DATABASE_URL", "BETTER_AUTH_URL", "BETTER_AUTH_SECRET"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]
     },
@@ -14,9 +15,24 @@
       "dependsOn": ["^format"]
     },
     "typecheck": {
-      "dependsOn": ["^typecheck"]
+      "dependsOn": ["^typecheck", "^db:generate"]
+    },
+    "@workspace/database#typecheck": {
+      "dependsOn": ["db:generate"]
+    },
+    "db:generate": {
+      "outputs": ["src/generated/prisma/**"]
     },
     "dev": {
+      "dependsOn": ["^db:generate"],
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "PRISMA_DEV_NAME",
+        "PGDATA",
+        "PG_CTL",
+        "BETTER_AUTH_URL",
+        "BETTER_AUTH_SECRET"
+      ],
       "cache": false,
       "persistent": true
     }

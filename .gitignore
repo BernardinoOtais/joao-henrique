@@ -36,6 +36,11 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!packages/database/.env.example
+!apps/web/.env.example
+
+# Prisma client
+packages/database/src/generated/
 
 # vercel
 .vercel
